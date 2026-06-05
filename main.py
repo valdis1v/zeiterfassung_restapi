@@ -17,7 +17,7 @@ def init_db():
     conn.close()
 init_db()
 
-@app.route("/resetdb", methods=["GET"])
+@app.route("/api/resetdb", methods=["GET"])
 def resetdb(): 
     conn = sqlite3.connect("terminal.db")
     with open("terminal_drop.sql", encoding="utf-8") as f:
@@ -27,7 +27,7 @@ def resetdb():
     return jsonify("Okei")
 
 
-@app.route("/mitarbeiter", methods=["GET"])
+@app.route("/api/mitarbeiter", methods=["GET"])
 def read_mitarbeiter():
     conn = sqlite3.connect("terminal.db")
     cur = conn.cursor()
@@ -36,7 +36,7 @@ def read_mitarbeiter():
     conn.close()
     return jsonify(rows)    
 
-@app.route("/login", methods=["GET"])
+@app.route("/api/login", methods=["GET"])
 def read_logins():
     conn = sqlite3.connect("terminal.db")
     cur = conn.cursor()
@@ -45,7 +45,7 @@ def read_logins():
     conn.close()
     return jsonify(rows)  
 
-@app.route("/chip", methods=["GET"])
+@app.route("/api/chip", methods=["GET"])
 def read_chips():
     conn = sqlite3.connect("terminal.db")
     cur = conn.cursor()
@@ -54,7 +54,7 @@ def read_chips():
     conn.close()
     return jsonify(rows)  
 
-@app.route("/login_mitarbeiter", methods=["GET"])
+@app.route("/api/login_mitarbeiter", methods=["GET"])
 def read_logins_mitarbeiter():
     conn = sqlite3.connect("terminal.db")
     cur = conn.cursor()
@@ -68,7 +68,7 @@ def read_logins_mitarbeiter():
     conn.close()
     return jsonify(rows)  
 
-@app.route("/mitarbeiter", methods=["POST"])
+@app.route("/api/mitarbeiter", methods=["POST"])
 def post_mitarbeiter():
     data = request.json
     conn = sqlite3.connect("terminal.db")
@@ -88,7 +88,26 @@ def post_mitarbeiter():
     conn.close()
     return jsonify({"status": "ok"})
 
-@app.route("/chip", methods=["POST"])
+@app.route("/api/valid_chip", methods=["POST"])
+def valid_chip():
+    data = request.json
+    conn = sqlite3.connect("terminal.db")
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT * FROM chip WHERE uid = ? 
+        """,
+        (
+            data["uid"],
+        )
+    )
+    chip = cur.fetchone()
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "ok", "user_id": chip[0]})
+    
+
+@app.route("/api/chip", methods=["POST"])
 def post_chip():
     data = request.json
     conn = sqlite3.connect("terminal.db")
@@ -107,7 +126,7 @@ def post_chip():
     return jsonify({"status": "ok"})
 
 
-@app.route("/login", methods=["POST"])
+@app.route("/api/login", methods=["POST"])
 def neuer_login():
     data = request.json
     uid = data["uid"]
